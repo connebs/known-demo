@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../theme';
+import { colors, fonts, spacing, radii } from '../theme';
 import { sessions, type Session } from '../data';
 import type { ScreenProps } from '../types';
 
@@ -16,8 +17,9 @@ export default function HomeScreen({ navigation }: ScreenProps<'Home'>) {
   const renderItem = ({ item }: { item: Session }) => (
     <TouchableOpacity
       style={styles.card}
-      onPress={() => navigation.navigate('HowWasYourDate', { sessionId: item.id })}
+      onPress={() => navigation.navigate('Intro', { sessionId: item.id })}
     >
+      <Image source={{ uri: item.avatarUrl }} style={styles.avatar} contentFit="cover" />
       <View style={styles.cardLeft}>
         <Text style={styles.name}>{item.name}</Text>
         <View style={styles.detailRow}>
@@ -33,7 +35,7 @@ export default function HomeScreen({ navigation }: ScreenProps<'Home'>) {
         {item.feedbackGiven ? (
           <Ionicons name="checkmark" size={14} color={colors.green} />
         ) : (
-          <Ionicons name="chatbubble-ellipses" size={14} color={colors.primary} />
+          <Ionicons name="chatbubble-ellipses" size={14} color={colors.amber} />
         )}
         <Text style={[styles.badgeText, item.feedbackGiven ? styles.badgeTextDone : styles.badgeTextPending]}>
           {item.feedbackGiven ? 'Done' : 'Pending'}
@@ -76,18 +78,18 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
-    padding: 24,
+    padding: spacing.lg,
   },
   heading: {
+    fontFamily: fonts.serif,
     fontSize: 32,
-    fontWeight: 'bold',
     color: colors.text,
     marginBottom: 20,
   },
   toggleRow: {
     flexDirection: 'row',
     backgroundColor: colors.card,
-    borderRadius: 12,
+    borderRadius: radii.md,
     padding: 4,
     marginBottom: 20,
   },
@@ -98,34 +100,39 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   toggleActive: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.amber,
   },
   toggleText: {
+    fontFamily: fonts.medium,
     color: colors.textSecondary,
     fontSize: 15,
-    fontWeight: '600',
   },
   toggleTextActive: {
-    color: '#fff',
+    color: colors.background,
   },
   list: {
     gap: 12,
   },
   card: {
     backgroundColor: colors.card,
-    borderRadius: 16,
-    padding: 16,
+    borderRadius: radii.md,
+    padding: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: 12,
+  },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
   },
   cardLeft: {
     flex: 1,
-    gap: 6,
+    gap: 4,
   },
   name: {
+    fontFamily: fonts.semibold,
     fontSize: 17,
-    fontWeight: '600',
     color: colors.text,
     marginBottom: 2,
   },
@@ -135,6 +142,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   detail: {
+    fontFamily: fonts.regular,
     color: colors.textSecondary,
     fontSize: 14,
   },
@@ -144,22 +152,22 @@ const styles = StyleSheet.create({
     gap: 4,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: radii.sm,
   },
   badgeDone: {
-    backgroundColor: 'rgba(52, 199, 89, 0.15)',
+    backgroundColor: colors.greenBg,
   },
   badgePending: {
-    backgroundColor: 'rgba(108, 99, 255, 0.15)',
+    backgroundColor: 'rgba(196,149,106,0.15)',
   },
   badgeText: {
+    fontFamily: fonts.semibold,
     fontSize: 13,
-    fontWeight: '600',
   },
   badgeTextDone: {
     color: colors.green,
   },
   badgeTextPending: {
-    color: colors.primary,
+    color: colors.amber,
   },
 });

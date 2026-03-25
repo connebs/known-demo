@@ -1,19 +1,26 @@
 import { useEffect, useState, useRef } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../theme';
+import { View, StyleSheet } from 'react-native';
+import { getSession } from '../data';
 import type { ScreenProps } from '../types';
+import ScreenBackground from '../components/ScreenBackground';
+import Avatar from '../components/Avatar';
+import Timer from '../components/Timer';
+import Marquee from '../components/Marquee';
+import TopicChecklist, { type Topic } from '../components/TopicChecklist';
+import GlassButton from '../components/GlassButton';
+import { spacing } from '../theme';
 
-function formatTime(seconds: number) {
-  const m = Math.floor(seconds / 60).toString().padStart(2, '0');
-  const s = (seconds % 60).toString().padStart(2, '0');
-  return `${m}:${s}`;
-}
+const TOPICS: string[] = [
+  'First impressions',
+  'Conversation quality',
+  'Overall vibe',
+  'Would you go again?',
+];
 
-export default function CallScreen({ navigation }: ScreenProps<'Call'>) {
+export default function CallScreen({ navigation, route }: ScreenProps<'Call'>) {
+  const session = getSession(route.params.sessionId);
   const [seconds, setSeconds] = useState(0);
-  const [muted, setMuted] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
   const interval = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
@@ -23,98 +30,54 @@ export default function CallScreen({ navigation }: ScreenProps<'Call'>) {
     };
   }, []);
 
+  useEffect(() => {
+    if (activeIndex >= TOPICS.length) return;
+    const timeout = setTimeout(() => setActiveIndex((i) => i + 1), 5000 + activeIndex * 2000);
+    return () => clearTimeout(timeout);
+  }, [activeIndex]);
+
+  const topics: Topic[] = TOPICS.map((label, i) => ({
+    label,
+    status: i < activeIndex ? 'completed' : i === activeIndex ? 'active' : 'pending',
+  }));
+
   const endCall = () => {
     if (interval.current) clearInterval(interval.current);
     navigation.replace('PostCall');
   };
 
+  if (!session) return null;
+
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.top}>
-        <View style={styles.avatar}>
-          <Ionicons name="person" size={48} color={colors.textSecondary} />
+    <ScreenBackground imageUrl={session.backgroundUrl} blurIntensity={80}>
+      <View style={styles.container}>
+        <Marquee />
+
+        <View style={styles.center}>
+          <Avatar uri={session.avatarUrl} size="sm" />
+          <Timer seconds={seconds} />
+          <TopicChecklist topics={topics} />
         </View>
-        <Text style={styles.name}>Known</Text>
-        <Text style={styles.timer}>{formatTime(seconds)}</Text>
+
+        <View style={styles.buttons}>
+          <GlassButton label="End call" onPress={endCall} />
+        </View>
       </View>
-
-      <View style={styles.controls}>
-        <TouchableOpacity
-          style={[styles.controlButton, muted && styles.controlButtonActive]}
-          onPress={() => setMuted((m) => !m)}
-        >
-          <Ionicons name={muted ? 'mic-off' : 'mic'} size={28} color="#fff" />
-          <Text style={styles.controlLabel}>{muted ? 'Unmute' : 'Mute'}</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.endButton} onPress={endCall}>
-          <Ionicons name="call" size={32} color="#fff" style={{ transform: [{ rotate: '135deg' }] }} />
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.controlButton} disabled>
-          <Ionicons name="volume-high" size={28} color="#fff" />
-          <Text style={styles.controlLabel}>Speaker</Text>
-        </TouchableOpacity>
-      </View>
-    </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
-    padding: 24,
+    justifyContent: 'space-between',
+    paddingVertical: spacing.xl,
   },
-  top: {
-    flex: 1,
+  center: {
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: spacing.lg,
   },
-  avatar: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: colors.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-  },
-  name: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    color: colors.text,
-    marginBottom: 8,
-  },
-  timer: {
-    fontSize: 17,
-    color: colors.textSecondary,
-    fontVariant: ['tabular-nums'],
-  },
-  controls: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    alignItems: 'center',
-    paddingBottom: 32,
-  },
-  controlButton: {
-    alignItems: 'center',
-    gap: 6,
-    width: 72,
-  },
-  controlButtonActive: {
-    opacity: 0.5,
-  },
-  controlLabel: {
-    color: colors.textSecondary,
-    fontSize: 13,
-  },
-  endButton: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: colors.red,
-    alignItems: 'center',
-    justifyContent: 'center',
+  buttons: {
+    gap: spacing.md,
   },
 });

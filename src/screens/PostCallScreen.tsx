@@ -1,26 +1,26 @@
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../theme';
+import { colors, fonts, spacing, radii } from '../theme';
+import GlassButton from '../components/GlassButton';
+import BrandMark from '../components/BrandMark';
 import type { ScreenProps } from '../types';
 
 export default function PostCallScreen({ navigation }: ScreenProps<'PostCall'>) {
   return (
     <SafeAreaView style={styles.container}>
+      <BrandMark />
+
       <View style={styles.content}>
         <Ionicons name="checkmark-circle" size={80} color={colors.green} />
         <Text style={styles.heading}>Call Complete</Text>
         <Text style={styles.subtitle}>Thanks for sharing your feedback</Text>
       </View>
 
-      <TouchableOpacity
-        style={styles.button}
-        onPress={() =>
-          navigation.reset({ index: 0, routes: [{ name: 'Home' }] })
-        }
-      >
-        <Text style={styles.buttonText}>Done</Text>
-      </TouchableOpacity>
+      <GlassButton
+        label="Done"
+        onPress={() => navigation.reset({ index: 0, routes: [{ name: 'Home' }] })}
+      />
     </SafeAreaView>
   );
 }
@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
-    padding: 24,
+    padding: spacing.lg,
   },
   content: {
     flex: 1,
@@ -38,24 +38,14 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   heading: {
+    fontFamily: fonts.serif,
     fontSize: 28,
-    fontWeight: 'bold',
     color: colors.text,
     marginTop: 8,
   },
   subtitle: {
+    fontFamily: fonts.regular,
     fontSize: 16,
     color: colors.textSecondary,
-  },
-  button: {
-    backgroundColor: colors.primary,
-    borderRadius: 14,
-    paddingVertical: 16,
-    alignItems: 'center',
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 17,
-    fontWeight: '600',
   },
 });
